@@ -88,28 +88,28 @@ const filterNode = (value, data) => {
               <span class="truncate">{{ node[labelField] || node.name }}</span>
             </div>
             <div class="mold-tree-ops" @click.stop>
-              <el-tooltip content="新增子分类" placement="top">
-                <button type="button" class="mold-icon-btn" @click="emit('add-child', node)">
+              <el-tooltip content="新增子分类" placement="top" :show-after="300">
+                <button type="button" class="mold-icon-btn" aria-label="新增子分类" @click="emit('add-child', node)">
                   <el-icon :size="13"><Plus /></el-icon>
                 </button>
               </el-tooltip>
-              <el-tooltip content="上移" placement="top">
-                <button type="button" class="mold-icon-btn" @click="emit('move-up', node)">
+              <el-tooltip content="上移" placement="top" :show-after="300">
+                <button type="button" class="mold-icon-btn" aria-label="上移" @click="emit('move-up', node)">
                   <el-icon :size="13"><Top /></el-icon>
                 </button>
               </el-tooltip>
-              <el-tooltip content="下移" placement="top">
-                <button type="button" class="mold-icon-btn" @click="emit('move-down', node)">
+              <el-tooltip content="下移" placement="top" :show-after="300">
+                <button type="button" class="mold-icon-btn" aria-label="下移" @click="emit('move-down', node)">
                   <el-icon :size="13"><Bottom /></el-icon>
                 </button>
               </el-tooltip>
-              <el-tooltip content="编辑" placement="top">
-                <button type="button" class="mold-icon-btn" @click="emit('edit', node)">
-                  <el-icon :size="13"><Edit /></el-icon>
+              <el-tooltip content="编辑" placement="top" :show-after="300">
+                <button type="button" class="mold-icon-btn" aria-label="编辑" @click="emit('edit', node)">
+                  <el-icon :size="13"><EditPen /></el-icon>
                 </button>
               </el-tooltip>
-              <el-tooltip content="删除子树" placement="top">
-                <button type="button" class="mold-icon-btn is-danger" @click="emit('delete', node)">
+              <el-tooltip content="删除子树" placement="top" :show-after="300">
+                <button type="button" class="mold-icon-btn is-danger" aria-label="删除子树" @click="emit('delete', node)">
                   <el-icon :size="13"><Delete /></el-icon>
                 </button>
               </el-tooltip>
@@ -128,12 +128,16 @@ const filterNode = (value, data) => {
         >
           <span class="truncate">{{ item[labelField] || item.name }}</span>
           <div class="mold-tree-ops" @click.stop>
-            <button type="button" class="mold-icon-btn" @click="emit('edit', item)">
-              <el-icon :size="13"><Edit /></el-icon>
-            </button>
-            <button type="button" class="mold-icon-btn is-danger" @click="emit('delete', item)">
-              <el-icon :size="13"><Delete /></el-icon>
-            </button>
+            <el-tooltip content="编辑" placement="top" :show-after="300">
+              <button type="button" class="mold-icon-btn" aria-label="编辑" @click="emit('edit', item)">
+                <el-icon :size="13"><EditPen /></el-icon>
+              </button>
+            </el-tooltip>
+            <el-tooltip content="删除" placement="top" :show-after="300">
+              <button type="button" class="mold-icon-btn is-danger" aria-label="删除" @click="emit('delete', item)">
+                <el-icon :size="13"><Delete /></el-icon>
+              </button>
+            </el-tooltip>
           </div>
         </div>
       </div>
@@ -144,6 +148,8 @@ const filterNode = (value, data) => {
 <style scoped>
 .mold-aside {
   width: 286px;
+  align-self: stretch;
+  min-height: 0;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;

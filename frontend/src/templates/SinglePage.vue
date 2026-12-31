@@ -180,29 +180,34 @@ onMounted(() => {
 
 <style scoped>
 .mold-page {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  min-height: 100%;
 }
 
 .mold-filter-card {
+  flex-shrink: 0;
   padding: 14px 18px;
 }
 
 .mold-table-card {
   flex: 1;
-  padding: 16px 18px 14px;
+  min-height: 360px;
+  padding: 16px 18px 12px;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .mold-card-toolbar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .mold-card-title {

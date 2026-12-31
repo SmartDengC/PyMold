@@ -46,6 +46,10 @@ body,
   padding: 10px 0;
 }
 
+.mold-table.el-table .el-table__inner-wrapper::before {
+  display: none;
+}
+
 .mold-dialog .el-dialog {
   border-radius: var(--mold-radius-lg);
   box-shadow: var(--mold-shadow-md);
@@ -75,44 +79,56 @@ body,
   background: var(--mold-surface-subtle);
 }
 
-/* Action link buttons inside table cells */
+/* Action icon buttons inside table cells */
 .mold-row-actions {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 
-.mold-action-btn {
+.mold-action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   border: none;
+  border-radius: 6px;
   background: transparent;
-  padding: 2px 6px;
-  border-radius: 5px;
-  font-size: 12.5px;
-  font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
-.mold-action-btn.is-view {
-  color: var(--mold-text-secondary);
+.mold-action-icon:active {
+  transform: scale(0.94);
 }
-.mold-action-btn.is-view:hover {
+
+.mold-action-icon.is-view {
+  color: #64748b;
+}
+.mold-action-icon.is-view:hover {
   background: var(--mold-surface-hover);
-  color: var(--mold-text);
+  color: #334155;
 }
 
-.mold-action-btn.is-edit {
+.mold-action-icon.is-edit {
   color: var(--mold-primary);
 }
-.mold-action-btn.is-edit:hover {
+.mold-action-icon.is-edit:hover {
   background: var(--mold-primary-soft);
+  color: var(--mold-primary-hover);
 }
 
-.mold-action-btn.is-delete {
-  color: var(--mold-danger);
+.mold-action-icon.is-delete {
+  color: #ef4444;
 }
-.mold-action-btn.is-delete:hover {
+.mold-action-icon.is-delete:hover {
   background: var(--mold-danger-soft);
+  color: var(--mold-danger);
 }
 
 /* Custom thin scrollbar */

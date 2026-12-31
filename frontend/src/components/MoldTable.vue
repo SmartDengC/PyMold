@@ -14,7 +14,8 @@ const props = defineProps({
   highlightCurrentRow: { type: Boolean, default: false },
   showPagination: { type: Boolean, default: true },
   showActions: { type: Boolean, default: true },
-  actionWidth: { type: Number, default: 148 },
+  actionWidth: { type: Number, default: 128 },
+  fillHeight: { type: Boolean, default: true },
   maxHeight: { type: [Number, String], default: undefined },
 });
 
@@ -38,93 +39,114 @@ defineExpose({ setCurrentRow });
 </script>
 
 <template>
-  <div class="mold-table-wrap">
-    <el-table
-      ref="tableRef"
-      v-loading="loading"
-      :data="data"
-      row-key="id"
-      :highlight-current-row="highlightCurrentRow"
-      :max-height="maxHeight"
-      class="mold-table w-full"
-      @selection-change="(rows) => emit('selection-change', rows)"
-      @current-change="(row) => emit('current-change', row)"
-    >
-      <el-table-column v-if="selectable" type="selection" width="46" align="center" />
-
-      <el-table-column
-        v-for="col in columns"
-        :key="col.key"
-        :prop="col.key"
-        :label="col.title"
-        :width="col.width"
-        :min-width="col.minWidth || 110"
-        :align="col.align || 'left'"
-        show-overflow-tooltip
+  <div class="mold-table-wrap" :class="{ 'is-fill': fillHeight }">
+    <div class="mold-table-body">
+      <el-table
+        ref="tableRef"
+        v-loading="loading"
+        :data="data"
+        row-key="id"
+        :highlight-current-row="highlightCurrentRow"
+        :height="fillHeight ? '100%' : undefined"
+        :max-height="fillHeight ? undefined : maxHeight"
+        class="mold-table w-full"
+        @selection-change="(rows) => emit('selection-change', rows)"
+        @current-change="(row) => emit('current-change', row)"
       >
-        <template #default="{ row }">
-          <slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]">
-            <template v-if="col.options && getOptionMeta(col.options, row[col.key])">
+        <el-table-column v-if="selectable" type="selection" width="46" align="center" />
+
+        <el-table-column
+          v-for="col in columns"
+          :key="col.key"
+          :prop="col.key"
+          :label="col.title"
+          :width="col.width"
+          :min-width="col.minWidth || 110"
+          :align="col.align || 'left'"
+          show-overflow-tooltip
+        >
+          <template #default="{ row }">
+            <slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]">
+              <template v-if="col.options && getOptionMeta(col.options, row[col.key])">
+                <span
+                  class="mold-pill"
+                  :class="`is-${getOptionMeta(col.options, row[col.key]).tone}`"
+                >
+                  <span class="mold-pill-dot" />
+                  {{ getOptionMeta(col.options, row[col.key]).label }}
+                </span>
+              </template>
               <span
-                class="mold-pill"
-                :class="`is-${getOptionMeta(col.options, row[col.key]).tone}`"
+                v-else
+                :class="{
+                  'mold-code-cell mold-tabular': col.key === 'code' || col.key.endsWith('Code'),
+                  'mold-tabular':
+                    col.key.includes('Time') ||
+                    col.key.includes('Price') ||
+                    col.key.includes('No') ||
+                    col.key.includes('Minutes'),
+                }"
               >
-                <span class="mold-pill-dot" />
-                {{ getOptionMeta(col.options, row[col.key]).label }}
+                {{ row[col.key] ?? "—" }}
               </span>
-            </template>
-            <span
-              v-else
-              :class="{
-                'mold-code-cell mold-tabular': col.key === 'code' || col.key.endsWith('Code'),
-                'mold-tabular':
-                  col.key.includes('Time') ||
-                  col.key.includes('Price') ||
-                  col.key.includes('No') ||
-                  col.key.includes('Minutes'),
-              }"
-            >
-              {{ row[col.key] ?? "—" }}
-            </span>
-          </slot>
-        </template>
-      </el-table-column>
+            </slot>
+          </template>
+        </el-table-column>
 
-      <el-table-column
-        v-if="showActions"
-        label="操作"
-        :width="actionWidth"
-        fixed="right"
-        align="right"
-      >
-        <template #default="{ row }">
-          <slot name="action" :row="row">
-            <div class="mold-row-actions">
-              <button type="button" class="mold-action-btn is-view" @click.stop="emit('view', row)">
-                查看
-              </button>
-              <button type="button" class="mold-action-btn is-edit" @click.stop="emit('edit', row)">
-                编辑
-              </button>
-              <button
-                type="button"
-                class="mold-action-btn is-delete"
-                @click.stop="emit('delete', row)"
-              >
-                删除
-              </button>
-            </div>
-          </slot>
-        </template>
-      </el-table-column>
+        <el-table-column
+          v-if="showActions"
+          label="操作"
+          :width="actionWidth"
+          fixed="right"
+          align="center"
+          header-align="center"
+        >
+          <template #default="{ row }">
+            <slot name="action" :row="row">
+              <div class="mold-row-actions">
+                <el-tooltip content="查看" placement="top" :show-after="300">
+                  <button
+                    type="button"
+                    class="mold-action-icon is-view"
+                    aria-label="查看"
+                    @click.stop="emit('view', row)"
+                  >
+                    <el-icon :size="15"><View /></el-icon>
+                  </button>
+                </el-tooltip>
+                <el-tooltip content="编辑" placement="top" :show-after="300">
+                  <button
+                    type="button"
+                    class="mold-action-icon is-edit"
+                    aria-label="编辑"
+                    @click.stop="emit('edit', row)"
+                  >
+                    <el-icon :size="15"><EditPen /></el-icon>
+                  </button>
+                </el-tooltip>
+                <el-tooltip content="删除" placement="top" :show-after="300">
+                  <button
+                    type="button"
+                    class="mold-action-icon is-delete"
+                    aria-label="删除"
+                    @click.stop="emit('delete', row)"
+                  >
+                    <el-icon :size="15"><Delete /></el-icon>
+                  </button>
+                </el-tooltip>
+              </div>
+            </slot>
+          </template>
+        </el-table-column>
 
-      <template #empty>
-        <div class="mold-empty">
-          <el-icon :size="30" class="text-[var(--mold-text-muted)] mb-2"><Document /></el-icon>
-          <div class="text-13px text-[var(--mold-text-muted)]">暂无数据记录</div>
-        </div>
-      </template>
-    </el-table>
+        <template #empty>
+          <div class="mold-empty">
+            <el-icon :size="30" class="text-[var(--mold-text-muted)] mb-2"><Document /></el-icon>
+            <div class="text-13px text-[var(--mold-text-muted)]">暂无数据记录</div>
+          </div>
+        </template>
+      </el-table>
+    </div>
 
     <div v-if="showPagination" class="mold-pagination">
       <span class="text-12.5px text-[var(--mold-text-muted)] mold-tabular">
@@ -150,6 +172,18 @@ defineExpose({ setCurrentRow });
   display: flex;
   flex-direction: column;
   min-height: 0;
+}
+
+.mold-table-wrap.is-fill {
+  flex: 1;
+}
+
+.mold-table-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .mold-code-cell {
@@ -202,10 +236,13 @@ defineExpose({ setCurrentRow });
 }
 
 .mold-pagination {
+  flex-shrink: 0;
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 12px 4px 2px;
+  border-top: 1px solid var(--mold-border);
 }
 
 .mold-empty {

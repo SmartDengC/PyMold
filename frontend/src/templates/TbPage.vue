@@ -275,7 +275,6 @@ onMounted(() => {
         :page="topPage"
         :loading="topLoading"
         highlight-current-row
-        :max-height="260"
         @selection-change="topOnSelect"
         @current-change="handleMasterRowChange"
         @page-change="topOnPageChange"
@@ -335,7 +334,6 @@ onMounted(() => {
         :data="bottomData"
         :page="bottomPage"
         :loading="bottomLoading"
-        :max-height="300"
         @selection-change="bottomOnSelect"
         @page-change="bottomOnPageChange"
         @page-size-change="bottomOnPageSizeChange"
@@ -385,22 +383,30 @@ onMounted(() => {
 
 <style scoped>
 .mold-tb-page {
+  flex: 1;
+  min-height: 540px;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
 .mold-panel {
-  padding: 16px 18px 14px;
+  flex: 1 1 0%;
+  min-height: 255px;
+  padding: 14px 18px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .mold-panel-header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .mold-panel-title {

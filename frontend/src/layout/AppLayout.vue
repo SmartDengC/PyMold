@@ -334,7 +334,10 @@ const handleOperatorChange = (code) => {
 
 .mold-content {
   flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
-  padding: 18px 22px;
+  padding: 16px 20px;
 }
 </style>

@@ -283,9 +283,11 @@ onMounted(() => {
             >
               批量删除 ({{ selectedData.length }})
             </el-button>
-            <el-button circle @click="runSearch(false)">
-              <el-icon><Refresh /></el-icon>
-            </el-button>
+            <el-tooltip content="刷新列表" placement="top" :show-after="300">
+              <el-button circle @click="runSearch(false)">
+                <el-icon><Refresh /></el-icon>
+              </el-button>
+            </el-tooltip>
           </div>
         </div>
 
@@ -344,36 +346,43 @@ onMounted(() => {
 
 <style scoped>
 .mold-lr-page {
+  flex: 1;
+  min-height: 460px;
   display: flex;
   gap: 14px;
-  min-height: calc(100vh - var(--mold-topbar-height) - 44px);
+  overflow: hidden;
 }
 
 .mold-lr-main {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
 .mold-filter-card {
+  flex-shrink: 0;
   padding: 14px 18px;
 }
 
 .mold-table-card {
   flex: 1;
-  padding: 16px 18px 14px;
+  min-height: 0;
+  padding: 16px 18px 12px;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .mold-card-toolbar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .mold-card-title {

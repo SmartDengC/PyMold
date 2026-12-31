@@ -121,6 +121,7 @@ onMounted(async () => {
 
 <style scoped>
 .overview-page {
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: 16px;
