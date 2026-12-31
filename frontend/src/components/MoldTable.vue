@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { getOptionMeta } from "@/utils/query";
 
 const props = defineProps({
@@ -30,6 +30,62 @@ const emit = defineEmits([
 ]);
 
 const tableRef = ref(null);
+const hasScrollY = ref(false);
+let scrollObserver = null;
+let scrollRaf = null;
+
+const syncScrollY = () => {
+  const wrap = tableRef.value?.$el?.querySelector(".el-scrollbar__wrap");
+  if (!wrap) {
+    hasScrollY.value = false;
+    return;
+  }
+  const offsetHeight = wrap.offsetHeight - 4;
+  if (offsetHeight <= 0 || wrap.scrollHeight <= 0) {
+    hasScrollY.value = false;
+    return;
+  }
+  // Match Element Plus ElScrollbar's vertical thumb visibility threshold (minSize = 20)
+  // because ElTable does not reliably toggle .el-table--scrollable-y on async data updates.
+  const originalHeight = (offsetHeight * offsetHeight) / wrap.scrollHeight;
+  hasScrollY.value = Math.max(originalHeight, 20) + 4 < offsetHeight;
+};
+
+const scheduleSyncScrollY = () => {
+  if (scrollRaf !== null) return;
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = null;
+    syncScrollY();
+  });
+};
+
+onMounted(() => {
+  nextTick(() => {
+    syncScrollY();
+    if (typeof ResizeObserver === "undefined") return;
+    const el = tableRef.value?.$el;
+    if (!el) return;
+    scrollObserver = new ResizeObserver(scheduleSyncScrollY);
+    const wrap = el.querySelector(".el-scrollbar__wrap");
+    const view = el.querySelector(".el-scrollbar__view");
+    if (wrap) scrollObserver.observe(wrap);
+    if (view) scrollObserver.observe(view);
+  });
+});
+
+watch(
+  () => [props.data, props.fillHeight, props.maxHeight],
+  () => nextTick(scheduleSyncScrollY),
+);
+
+onBeforeUnmount(() => {
+  if (scrollRaf !== null) {
+    cancelAnimationFrame(scrollRaf);
+    scrollRaf = null;
+  }
+  scrollObserver?.disconnect();
+  scrollObserver = null;
+});
 
 const setCurrentRow = (row) => {
   tableRef.value?.setCurrentRow(row);
@@ -40,7 +96,7 @@ defineExpose({ setCurrentRow });
 
 <template>
   <div class="mold-table-wrap" :class="{ 'is-fill': fillHeight }">
-    <div class="mold-table-body">
+    <div class="mold-table-body" :class="{ 'has-scroll-y': hasScrollY }">
       <el-table
         ref="tableRef"
         v-loading="loading"
@@ -179,11 +235,39 @@ defineExpose({ setCurrentRow });
 }
 
 .mold-table-body {
+  --mold-table-vscrollbar-gutter: 12px;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* Reserve a dedicated right-side lane for Element Plus's overlay vertical scrollbar
+   so it never overlaps the fixed-right action column (or narrow custom action slots).
+   Shrinking the outer container keeps TableLayout's clientWidth, header/body alignment,
+   and scrollX detection exact with zero spurious horizontal overflow. */
+.mold-table-body.has-scroll-y {
+  padding-right: var(--mold-table-vscrollbar-gutter);
+}
+
+.mold-table-body :deep(.mold-table.el-table > .el-table__inner-wrapper > .el-table__header-wrapper) {
+  border-top-left-radius: var(--mold-radius-md);
+  border-top-right-radius: var(--mold-radius-md);
+}
+
+.mold-table-body.has-scroll-y :deep(.mold-table.el-table),
+.mold-table-body.has-scroll-y :deep(.mold-table.el-table > .el-table__inner-wrapper > .el-table__body-wrapper),
+.mold-table-body.has-scroll-y :deep(.mold-table.el-table > .el-table__inner-wrapper > .el-table__body-wrapper > .el-scrollbar) {
+  overflow: visible;
+  min-height: 0;
+}
+
+.mold-table-body.has-scroll-y :deep(.mold-table.el-table > .el-table__inner-wrapper > .el-table__body-wrapper > .el-scrollbar > .el-scrollbar__bar.is-vertical) {
+  right: calc(-1 * var(--mold-table-vscrollbar-gutter));
+  width: var(--mold-table-vscrollbar-gutter);
+  padding: 0 3px;
+  box-sizing: border-box;
 }
 
 .mold-code-cell {
