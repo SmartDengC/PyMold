@@ -2,9 +2,9 @@ import re
 from pathlib import Path
 
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import create_async_engine
 
 from pymold.cli.schema_loader import FieldSpec, ModuleSpec, TableSpec, load_module_spec
+from pymold.db import build_engine
 
 _VARCHAR_RE = re.compile(r"^varchar\((\d+)\)$", re.IGNORECASE)
 _NUMERIC_RE = re.compile(r"^(?:numeric|decimal)\((\d+)\s*,\s*(\d+)\)$", re.IGNORECASE)
@@ -196,7 +196,7 @@ async def apply_ddl(yaml_path: str | Path, database_url: str, dialect: str | Non
     inferred_dialect = dialect or ("sqlite" if database_url.startswith("sqlite") else "postgresql")
     spec: ModuleSpec = load_module_spec(yaml_path)
     executed: list[str] = []
-    engine = create_async_engine(database_url, future=True)
+    engine = build_engine(database_url=database_url, use_null_pool=True)
     try:
         async with engine.begin() as conn:
             for table in spec.tables:

@@ -3,10 +3,10 @@ from typing import Any
 import yaml
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import create_async_engine
 
 from pymold.cli.schema_loader import to_pascal
 from pymold.core.model import STANDARD_BASE_COLUMNS, STANDARD_TREE_COLUMNS
+from pymold.db import build_engine
 
 
 def _sa_type_to_yaml_type(sa_type: Any) -> str:
@@ -122,7 +122,7 @@ async def inspect_table_to_dict(
     database_url: str,
     schema: str | None = None,
 ) -> dict[str, Any]:
-    engine = create_async_engine(database_url, future=True)
+    engine = build_engine(database_url=database_url, use_null_pool=True)
     try:
         async with engine.connect() as conn:
             return await conn.run_sync(_inspect_sync, table_name, schema)

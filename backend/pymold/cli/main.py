@@ -93,7 +93,7 @@ def cmd_init_db(
     target_url = db_url or get_settings().database_url
 
     async def _run() -> None:
-        db_manager.init(database_url=target_url)
+        db_manager.init(database_url=target_url, use_null_pool=True)
         try:
             async with db_manager.engine.begin() as conn:
                 await conn.run_sync(Base.metadata.create_all)

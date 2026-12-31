@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     )
 
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/pymold"
+    db_pool_size: int = 2
+    db_max_overflow: int = 0
+    db_pool_timeout: int = 30
+    db_pool_recycle: int = 1800
     app_name: str = "PyMold"
     app_env: str = "development"
     app_host: str = "0.0.0.0"

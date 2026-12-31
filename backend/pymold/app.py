@@ -145,20 +145,22 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         db_manager.init(database_url=database_url)
-        if should_create:
-            async with db_manager.engine.begin() as conn:
-                await conn.run_sync(Base.metadata.create_all)
-        if should_seed:
-            try:
-                from pymold.seed import seed_demo_data
+        try:
+            if should_create:
+                async with db_manager.engine.begin() as conn:
+                    await conn.run_sync(Base.metadata.create_all)
+            if should_seed:
+                try:
+                    from pymold.seed import seed_demo_data
 
-                async with db_manager.session_factory() as session:
-                    await seed_demo_data(session)
-                    await session.commit()
-            except ImportError:
-                pass
-        yield
-        await db_manager.dispose()
+                    async with db_manager.session_factory() as session:
+                        await seed_demo_data(session)
+                        await session.commit()
+                except ImportError:
+                    pass
+            yield
+        finally:
+            await db_manager.dispose()
 
     app = FastAPI(
         title=f"{settings.app_name} API",
