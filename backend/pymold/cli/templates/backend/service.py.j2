@@ -1,0 +1,36 @@
+{% set svc_bases = [] %}
+{% if uses_base_po %}{% set _ = svc_bases.append('BaseService') %}{% endif %}
+{% if uses_tree_po %}{% set _ = svc_bases.append('BaseTreeService') %}{% endif %}
+from pymold.core.service import {{ svc_bases | join(', ') }}
+from pymold.modules.{{ spec.module }}.model import {{ spec.tables | map(attribute='entity') | join(', ') }}
+from pymold.modules.{{ spec.module }}.schema import {% for table in spec.tables %}{{ table.entity }}Schema{% if not loop.last %}, {% endif %}{% endfor %}
+{% for table in spec.tables %}
+
+
+class {{ table.entity }}Service({{ 'BaseTreeService' if table.is_tree else 'BaseService' }}[{{ table.entity }}, {{ table.entity }}Schema]):
+    """{{ table.comment }} 业务服务."""
+
+    model = {{ table.entity }}
+    schema = {{ table.entity }}Schema
+{% if spec.layout == 'tb' and loop.first and spec.secondary and foreign_key %}
+
+    async def delete_sync(self, objs: list[{{ table.entity }}]) -> None:
+        """删除主表记录前，同一事务内级联逻辑删除关联子表记录。"""
+        ids = [obj.id for obj in objs if obj.id is not None]
+        if ids:
+            await {{ spec.secondary.entity }}Service(self.session).delete_batch_by_field("{{ foreign_key }}", ids)
+{% elif spec.layout == 'lr' and loop.index == 2 and foreign_key and display_field %}
+
+    async def decorate(self, objs: list[{{ table.entity }}Schema]) -> list[{{ table.entity }}Schema]:
+        """批量填充左侧分类/主对象展示名称，避免 N+1 查询。"""
+        parent_ids = [getattr(obj, "{{ foreign_key }}") for obj in objs if getattr(obj, "{{ foreign_key }}", None) is not None]
+        if not parent_ids:
+            return objs
+        parent_map = await {{ spec.primary.entity }}Service(self.session).get_identity_map_by_ids(parent_ids)
+        for obj in objs:
+            ref = parent_map.get(getattr(obj, "{{ foreign_key }}"))
+            if ref is not None:
+                setattr(obj, "{{ display_field }}", getattr(ref, "{{ aside_label_field }}", ""))
+        return objs
+{% endif %}
+{% endfor %}

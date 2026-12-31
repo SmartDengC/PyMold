@@ -1,0 +1,38 @@
+{% for imp in py_imports %}
+{{ imp }}
+{% endfor %}
+from typing import Optional
+
+{% if sa_imports %}
+from sqlalchemy import {{ sa_imports | join(', ') }}
+{% endif %}
+from sqlalchemy.orm import Mapped, mapped_column
+
+{% set core_imports = [] %}
+{% if uses_base_po %}{% set _ = core_imports.append('BasePO') %}{% endif %}
+{% if uses_tree_po %}{% set _ = core_imports.append('BaseTreePO') %}{% endif %}
+{% if uses_pk_type %}{% set _ = core_imports.append('PrimaryKeyType') %}{% endif %}
+from pymold.core.model import {{ core_imports | join(', ') }}
+{% for tc in table_contexts %}
+
+
+class {{ tc.table.entity }}({{ tc.table.base }}):
+    """{{ tc.table.comment }}"""
+
+    __tablename__ = "{{ tc.table.table_name }}"
+    __table_args__ = {"comment": "{{ tc.table.comment }}"}
+
+{% for col in tc.columns %}
+    {{ col.field.name }}: Mapped[{{ col.mapped_type }}] = mapped_column(
+        {{ col.sa_type }},
+        nullable={{ 'True' if col.nullable else 'False' }},
+{% if col.default_repr is not none %}
+        default={{ col.default_repr }},
+{% endif %}
+{% if col.field.index %}
+        index=True,
+{% endif %}
+        comment="{{ col.field.comment }}",
+    )
+{% endfor %}
+{% endfor %}

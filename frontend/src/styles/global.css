@@ -1,0 +1,129 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--mold-bg);
+  color: var(--mold-text);
+  font-family: var(--mold-font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tabular numbers for codes, prices, timestamps */
+.mold-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Element Plus table refinements */
+.mold-table.el-table {
+  --el-table-header-bg-color: var(--mold-surface-subtle);
+  --el-table-header-text-color: var(--mold-text-secondary);
+  --el-table-row-hover-bg-color: #f8fafc;
+  --el-table-current-row-bg-color: var(--mold-primary-soft);
+  --el-table-border-color: #edf2f7;
+  border-radius: var(--mold-radius-md);
+  font-size: 13px;
+}
+
+.mold-table.el-table th.el-table__cell {
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+  padding: 10px 0;
+}
+
+.mold-table.el-table td.el-table__cell {
+  padding: 10px 0;
+}
+
+.mold-dialog .el-dialog {
+  border-radius: var(--mold-radius-lg);
+  box-shadow: var(--mold-shadow-md);
+  overflow: hidden;
+}
+
+.mold-dialog .el-dialog__header {
+  margin-right: 0;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--mold-border);
+  background: var(--mold-surface);
+}
+
+.mold-dialog .el-dialog__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mold-text);
+}
+
+.mold-dialog .el-dialog__body {
+  padding: 20px 22px 8px;
+}
+
+.mold-dialog .el-dialog__footer {
+  padding: 14px 22px;
+  border-top: 1px solid var(--mold-border);
+  background: var(--mold-surface-subtle);
+}
+
+/* Action link buttons inside table cells */
+.mold-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mold-action-btn {
+  border: none;
+  background: transparent;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mold-action-btn.is-view {
+  color: var(--mold-text-secondary);
+}
+.mold-action-btn.is-view:hover {
+  background: var(--mold-surface-hover);
+  color: var(--mold-text);
+}
+
+.mold-action-btn.is-edit {
+  color: var(--mold-primary);
+}
+.mold-action-btn.is-edit:hover {
+  background: var(--mold-primary-soft);
+}
+
+.mold-action-btn.is-delete {
+  color: var(--mold-danger);
+}
+.mold-action-btn.is-delete:hover {
+  background: var(--mold-danger-soft);
+}
+
+/* Custom thin scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

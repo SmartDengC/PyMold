@@ -1,0 +1,12 @@
+export default {
+  path: "{{ spec.route_path }}",
+  name: "{{ spec.primary.entity }}",
+  component: () => import("@/views/{{ spec.module }}/index.vue"),
+  meta: {
+    title: "{{ spec.menu_title }}",
+    icon: "{{ spec.icon }}",
+    order: {{ spec.order }},
+    layout: "{{ spec.layout }}",
+    description: "{{ spec.title }}",
+  },
+};

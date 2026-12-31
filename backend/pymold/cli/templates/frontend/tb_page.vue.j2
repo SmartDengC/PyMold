@@ -1,0 +1,84 @@
+<script setup>
+import { ref } from "vue";
+import TbPage from "@/templates/TbPage.vue";
+import { useValidateUnique } from "@/hooks/useRule";
+
+const TOP_SERVICE = "{{ spec.primary.service_prefix }}";
+const BOTTOM_SERVICE = "{{ spec.secondary.service_prefix }}";
+const FOREIGN_KEY = "{{ foreign_key_camel }}";
+
+const topEditId = ref(null);
+const bottomEditId = ref(null);
+
+const topSearchItems = {{ primary_fe.search_items_json }};
+const topKeywordFields = {{ primary_fe.keyword_fields_json }};
+const topColumns = {{ primary_fe.columns_json }};
+const topFormItems = {{ primary_fe.form_items_json }};
+const topDefaultForm = {{ primary_fe.default_data_json }};
+const topFormRules = {
+{% for rf in primary_fe.required_fields %}
+  {{ rf.key }}: [
+    {
+      required: true,
+      message: "{{ '请选择' if rf.component in ('select', 'datePicker') else '请输入' }}{{ rf.label }}",
+      trigger: "{{ 'change' if rf.component in ('select', 'datePicker') else 'blur' }}",
+    },
+{% for uf in primary_fe.unique_fields if uf.key == rf.key %}
+    {
+      validator: useValidateUnique("{{ uf.key }}", TOP_SERVICE, topEditId, {}, true, "{{ uf.label }}已存在"),
+      trigger: "blur",
+    },
+{% endfor %}
+  ],
+{% endfor %}
+};
+
+const bottomSearchItems = {{ secondary_fe.search_items_json }};
+const bottomKeywordFields = {{ secondary_fe.keyword_fields_json }};
+const bottomColumns = {{ secondary_fe.columns_json }};
+const bottomFormItems = {{ secondary_fe.form_items_json }};
+const bottomDefaultForm = {{ secondary_fe.default_data_json }};
+const bottomFormRules = {
+{% for rf in secondary_fe.required_fields %}
+  {{ rf.key }}: [
+    {
+      required: true,
+      message: "{{ '请选择' if rf.component in ('select', 'datePicker') else '请输入' }}{{ rf.label }}",
+      trigger: "{{ 'change' if rf.component in ('select', 'datePicker') else 'blur' }}",
+    },
+{% for uf in secondary_fe.unique_fields if uf.key == rf.key %}
+    {
+      validator: useValidateUnique("{{ uf.key }}", BOTTOM_SERVICE, bottomEditId, {}, true, "{{ uf.label }}已存在"),
+      trigger: "blur",
+    },
+{% endfor %}
+  ],
+{% endfor %}
+};
+</script>
+
+<template>
+  <TbPage
+    title="{{ spec.title }}"
+    top-title="{{ spec.page.top_title | default(spec.primary.comment) }}"
+    bottom-title="{{ spec.page.bottom_title | default(spec.secondary.comment) }}"
+    :top-service="TOP_SERVICE"
+    :bottom-service="BOTTOM_SERVICE"
+    :foreign-key="FOREIGN_KEY"
+    top-label-field="{{ aside_label_field_camel }}"
+    :top-search-items="topSearchItems"
+    :top-keyword-fields="topKeywordFields"
+    :top-columns="topColumns"
+    :top-form-items="topFormItems"
+    :top-default-form="topDefaultForm"
+    :top-form-rules="topFormRules"
+    :bottom-search-items="bottomSearchItems"
+    :bottom-keyword-fields="bottomKeywordFields"
+    :bottom-columns="bottomColumns"
+    :bottom-form-items="bottomFormItems"
+    :bottom-default-form="bottomDefaultForm"
+    :bottom-form-rules="bottomFormRules"
+    @open-top-form="(row) => (topEditId = row?.id ?? null)"
+    @open-bottom-form="(row) => (bottomEditId = row?.id ?? null)"
+  />
+</template>

@@ -1,0 +1,22 @@
+{% for imp in py_imports %}
+{{ imp }}
+{% endfor %}
+from typing import Optional
+
+{% set schema_bases = [] %}
+{% if uses_base_po %}{% set _ = schema_bases.append('BaseSchema') %}{% endif %}
+{% if uses_tree_po %}{% set _ = schema_bases.append('BaseTreeSchema') %}{% endif %}
+from pymold.core.schema import {{ schema_bases | join(', ') }}
+{% for tc in table_contexts %}
+
+
+class {{ tc.table.entity }}Schema({{ 'BaseTreeSchema' if tc.table.is_tree else 'BaseSchema' }}):
+    """{{ tc.table.comment }} DTO."""
+
+{% for col in tc.columns %}
+    {{ col.field.name }}: Optional[{{ col.py_type }}] = {{ col.default_repr if col.default_repr is not none else 'None' }}
+{% endfor %}
+{% for extra in tc.table.extra_dto_fields %}
+    {{ extra.name }}: Optional[{{ extra.py_type | default('str') }}] = None
+{% endfor %}
+{% endfor %}

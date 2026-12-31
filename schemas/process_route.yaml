@@ -1,0 +1,113 @@
+# 上下主子表模板示例：工艺路线主表 + 工序明细子表
+module: process_route
+title: 工艺路线管理
+
+page:
+  layout: tb
+  route_path: /process-route
+  menu_title: 工艺路线
+  icon: Connection
+  order: 30
+  foreign_key: route_id
+  aside_label_field: name
+  top_title: 工艺路线主表
+  bottom_title: 工序明细子表
+
+primary:
+  table_name: t_process_route
+  entity: ProcessRoute
+  service_prefix: ProcessRoute
+  base: BasePO
+  comment: 工艺路线主表
+  label_field: name
+  fields:
+    - ref: code
+      label: 路线编码
+      unique: true
+      placeholder: 如 RT-HOUSING-01
+    - ref: name
+      label: 路线名称
+      placeholder: 请输入工艺路线名称
+    - name: product_code
+      label: 适用产品编码
+      type: varchar(64)
+      required: true
+      searchable: true
+      index: true
+      placeholder: 如 PRD-2026-A1
+      comment: 适用产品编码
+    - ref: version
+      label: 工艺版本
+    - ref: status
+      label: 发布状态
+    - ref: owner_name
+      label: 工艺负责人
+  keyword_fields: [code, name, product_code]
+  search_fields: [status]
+  table_columns: [code, name, product_code, version, status, owner_name, create_time]
+  form_fields: [code, name, product_code, version, status, owner_name, sequence, remark]
+
+secondary:
+  table_name: t_process_step
+  entity: ProcessStep
+  service_prefix: ProcessStep
+  base: BasePO
+  comment: 工艺路线工序子表
+  fields:
+    - name: route_id
+      label: 所属工艺路线ID
+      type: bigint
+      required: true
+      index: true
+      comment: 所属工艺路线ID
+    - name: step_no
+      label: 工序号
+      type: integer
+      required: true
+      default: 10
+      component: inputNumber
+      comment: 工序顺序号
+    - name: step_name
+      label: 工序名称
+      type: varchar(128)
+      required: true
+      searchable: true
+      placeholder: 如 粗铣外形 / 精镗内孔 / 三坐标检测
+      comment: 工序名称
+    - name: work_center
+      label: 工作中心
+      type: varchar(64)
+      required: true
+      component: select
+      default: CNC_CENTER
+      options:
+        - label: CNC 加工中心
+          value: CNC_CENTER
+        - label: 热处理工段
+          value: HEAT_TREAT
+        - label: 表面处理线
+          value: SURFACE_LINE
+        - label: 精密质检台
+          value: QC_STATION
+      comment: 工作中心
+    - name: std_minutes
+      label: 标准工时(分)
+      type: numeric(10,2)
+      default: 15
+      component: inputNumber
+      comment: 标准工时(分钟)
+    - name: qc_required
+      label: 首件检验
+      type: varchar(16)
+      default: "YES"
+      component: select
+      options:
+        - label: 需要检验
+          value: "YES"
+        - label: 免检
+          value: "NO"
+      comment: 是否需要首件检验
+  keyword_fields: [step_name]
+  search_fields: [work_center, qc_required]
+  table_columns: [step_no, step_name, work_center, std_minutes, qc_required, remark]
+  form_fields: [route_id, step_no, step_name, work_center, std_minutes, qc_required, remark]

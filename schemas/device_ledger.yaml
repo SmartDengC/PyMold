@@ -1,0 +1,101 @@
+# 左树右表模板示例：设备分类树 + 设备台账列表
+module: device_ledger
+title: 设备台账管理
+
+page:
+  layout: lr
+  aside_type: tree
+  route_path: /device-ledger
+  menu_title: 设备台账
+  icon: Cpu
+  order: 20
+  foreign_key: category_id
+  display_field: category_name
+  aside_label_field: name
+  left_title: 设备分类树
+  right_title: 设备台账列表
+
+primary:
+  table_name: t_device_category
+  entity: DeviceCategory
+  service_prefix: DeviceCategory
+  base: BaseTreePO
+  comment: 设备分类树表
+  label_field: name
+  fields:
+    - ref: code
+      label: 分类编码
+      unique: true
+      placeholder: 如 CAT-CNC
+    - ref: name
+      label: 分类名称
+      placeholder: 请输入设备分类名称
+    - ref: description
+      label: 分类说明
+  form_fields: [code, name, sequence, description]
+
+secondary:
+  table_name: t_device_asset
+  entity: DeviceAsset
+  service_prefix: DeviceAsset
+  base: BasePO
+  comment: 设备台账表
+  fields:
+    - name: category_id
+      label: 所属分类ID
+      type: bigint
+      required: true
+      index: true
+      comment: 所属设备分类ID
+    - ref: code
+      label: 设备编号
+      unique: true
+      placeholder: 如 DEV-CNC-001
+    - ref: name
+      label: 设备名称
+      placeholder: 请输入设备名称
+    - name: model_no
+      label: 设备型号
+      type: varchar(64)
+      searchable: true
+      placeholder: 如 DMG-DMU50
+      comment: 设备型号
+    - name: workshop
+      label: 所在车间
+      type: varchar(64)
+      component: select
+      default: WORKSHOP_A
+      options:
+        - label: 一号精加工车间
+          value: WORKSHOP_A
+        - label: 二号装配车间
+          value: WORKSHOP_B
+        - label: 三号质检实验室
+          value: LAB_C
+      comment: 所在车间
+    - name: run_status
+      label: 运行状态
+      type: varchar(32)
+      required: true
+      default: RUNNING
+      index: true
+      component: select
+      options:
+        - label: 运行中
+          value: RUNNING
+        - label: 待机
+          value: IDLE
+        - label: 维护中
+          value: MAINTENANCE
+      comment: 运行状态
+    - ref: owner_name
+      label: 责任工程师
+  extra_dto_fields:
+    - name: category_name
+      label: 设备分类
+      py_type: str
+      min_width: 130
+  keyword_fields: [code, name, model_no]
+  search_fields: [workshop, run_status]
+  table_columns: [code, name, category_name, model_no, workshop, run_status, owner_name, create_time]
+  form_fields: [category_id, code, name, model_no, workshop, run_status, owner_name, sequence, remark]

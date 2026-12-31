@@ -1,0 +1,66 @@
+# 单表模板示例：物料标准字典管理
+module: material_dict
+title: 物料标准字典
+table_name: t_material_dict
+entity: MaterialDict
+service_prefix: MaterialDict
+base: BasePO
+comment: 物料标准字典表
+
+fields:
+  - ref: code
+    label: 物料编码
+    unique: true
+    placeholder: 如 MAT-AL-001
+  - ref: name
+    label: 物料名称
+    placeholder: 请输入物料名称
+  - name: category
+    label: 物料分类
+    type: varchar(64)
+    required: true
+    index: true
+    component: select
+    default: RAW
+    options:
+      - label: 原材料
+        value: RAW
+      - label: 半成品
+        value: SEMI
+      - label: 成品
+        value: FINISHED
+      - label: 辅料耗材
+        value: AUX
+    comment: 物料分类
+  - name: unit
+    label: 计量单位
+    type: varchar(32)
+    required: true
+    default: kg
+    placeholder: 如 kg / pcs / m
+    comment: 计量单位
+  - name: spec
+    label: 规格型号
+    type: varchar(128)
+    searchable: true
+    placeholder: 如 6061-T6 Φ20mm
+    comment: 规格型号
+  - name: unit_price
+    label: 参考单价(元)
+    type: numeric(12,2)
+    default: 0
+    component: inputNumber
+    comment: 参考单价
+  - ref: status
+    label: 状态
+
+page:
+  layout: single
+  route_path: /material-dict
+  menu_title: 物料字典
+  icon: Box
+  order: 10
+  keyword_fields: [code, name, spec]
+  search_fields: [category, status]
+  table_columns: [code, name, category, spec, unit, unit_price, status, create_time]
+  form_fields: [code, name, category, spec, unit, unit_price, status, sequence, remark]

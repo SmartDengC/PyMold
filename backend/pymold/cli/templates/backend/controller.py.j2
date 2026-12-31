@@ -1,0 +1,27 @@
+{% set ctrl_bases = [] %}
+{% if uses_base_po %}{% set _ = ctrl_bases.append('BaseController') %}{% endif %}
+{% if uses_tree_po %}{% set _ = ctrl_bases.append('BaseTreeController') %}{% endif %}
+from pymold.core.controller import {{ ctrl_bases | join(', ') }}
+from pymold.modules.{{ spec.module }}.service import {% for table in spec.tables %}{{ table.entity }}Service{% if not loop.last %}, {% endif %}{% endfor %}
+{% for table in spec.tables %}
+
+
+class {{ table.entity }}Controller({{ 'BaseTreeController' if table.is_tree else 'BaseController' }}[{{ table.entity }}Service]):
+    prefix = "/{{ table.service_prefix }}"
+    service_class = {{ table.entity }}Service
+    tags = ["{{ spec.title }}"]
+{% endfor %}
+
+
+{% for table in spec.tables %}
+{{ table.entity | lower }}_controller = {{ table.entity }}Controller()
+{% endfor %}
+
+routers = [
+{% for table in spec.tables %}
+    {{ table.entity | lower }}_controller.router,
+{% endfor %}
+]
+{% if spec.tables | length == 1 %}
+router = routers[0]
+{% endif %}

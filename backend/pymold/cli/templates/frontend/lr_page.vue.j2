@@ -1,0 +1,79 @@
+<script setup>
+import { ref } from "vue";
+import LrPage from "@/templates/LrPage.vue";
+import { useValidateUnique } from "@/hooks/useRule";
+
+const ASIDE_SERVICE = "{{ spec.primary.service_prefix }}";
+const TABLE_SERVICE = "{{ spec.secondary.service_prefix }}";
+const FOREIGN_KEY = "{{ foreign_key_camel }}";
+
+const asideEditId = ref(null);
+const tableEditId = ref(null);
+
+const asideFormItems = {{ primary_fe.form_items_json }};
+const asideDefaultForm = {{ primary_fe.default_data_json }};
+const asideFormRules = {
+{% for rf in primary_fe.required_fields %}
+  {{ rf.key }}: [
+    {
+      required: true,
+      message: "{{ '请选择' if rf.component in ('select', 'datePicker') else '请输入' }}{{ rf.label }}",
+      trigger: "{{ 'change' if rf.component in ('select', 'datePicker') else 'blur' }}",
+    },
+{% for uf in primary_fe.unique_fields if uf.key == rf.key %}
+    {
+      validator: useValidateUnique("{{ uf.key }}", ASIDE_SERVICE, asideEditId, {}, true, "{{ uf.label }}已存在"),
+      trigger: "blur",
+    },
+{% endfor %}
+  ],
+{% endfor %}
+};
+
+const searchItems = {{ secondary_fe.search_items_json }};
+const keywordFields = {{ secondary_fe.keyword_fields_json }};
+const columns = {{ secondary_fe.columns_json }};
+const formItems = {{ secondary_fe.form_items_json }};
+const defaultForm = {{ secondary_fe.default_data_json }};
+const formRules = {
+{% for rf in secondary_fe.required_fields %}
+  {{ rf.key }}: [
+    {
+      required: true,
+      message: "{{ '请选择' if rf.component in ('select', 'datePicker') else '请输入' }}{{ rf.label }}",
+      trigger: "{{ 'change' if rf.component in ('select', 'datePicker') else 'blur' }}",
+    },
+{% for uf in secondary_fe.unique_fields if uf.key == rf.key %}
+    {
+      validator: useValidateUnique("{{ uf.key }}", TABLE_SERVICE, tableEditId, {}, true, "{{ uf.label }}已存在"),
+      trigger: "blur",
+    },
+{% endfor %}
+  ],
+{% endfor %}
+};
+</script>
+
+<template>
+  <LrPage
+    title="{{ spec.title }}"
+    left-title="{{ spec.page.left_title | default(spec.primary.comment) }}"
+    right-title="{{ spec.page.right_title | default(spec.secondary.comment) }}"
+    aside-type="{{ spec.page.aside_type | default('tree' if spec.primary.is_tree else 'list') }}"
+    aside-label-field="{{ aside_label_field_camel }}"
+    :aside-service="ASIDE_SERVICE"
+    :table-service="TABLE_SERVICE"
+    :foreign-key="FOREIGN_KEY"
+    :aside-form-items="asideFormItems"
+    :aside-default-form="asideDefaultForm"
+    :aside-form-rules="asideFormRules"
+    :search-items="searchItems"
+    :keyword-fields="keywordFields"
+    :columns="columns"
+    :form-items="formItems"
+    :default-form="defaultForm"
+    :form-rules="formRules"
+    @open-aside-form="(row) => (asideEditId = row?.id ?? null)"
+    @open-table-form="(row) => (tableEditId = row?.id ?? null)"
+  />
+</template>

@@ -1,0 +1,61 @@
+<script setup>
+import { ref } from "vue";
+import SinglePage from "@/templates/SinglePage.vue";
+import { useValidateUnique } from "@/hooks/useRule";
+
+const SERVICE = "{{ spec.primary.service_prefix }}";
+const currentEditId = ref(null);
+
+const searchItems = {{ primary_fe.search_items_json }};
+const keywordFields = {{ primary_fe.keyword_fields_json }};
+const columns = {{ primary_fe.columns_json }};
+const formItems = {{ primary_fe.form_items_json }};
+const defaultForm = {{ primary_fe.default_data_json }};
+
+const formRules = {
+{% for rf in primary_fe.required_fields %}
+  {{ rf.key }}: [
+    {
+      required: true,
+      message: "{{ '请选择' if rf.component in ('select', 'datePicker', 'treeSelect') else '请输入' }}{{ rf.label }}",
+      trigger: "{{ 'change' if rf.component in ('select', 'datePicker', 'treeSelect') else 'blur' }}",
+    },
+{% for uf in primary_fe.unique_fields if uf.key == rf.key %}
+    {
+      validator: useValidateUnique("{{ uf.key }}", SERVICE, currentEditId, {}, true, "{{ uf.label }}已存在"),
+      trigger: "blur",
+    },
+{% endfor %}
+  ],
+{% endfor %}
+{% for uf in primary_fe.unique_fields %}
+{% if uf.key not in (primary_fe.required_fields | map(attribute='key') | list) %}
+  {{ uf.key }}: [
+    {
+      validator: useValidateUnique("{{ uf.key }}", SERVICE, currentEditId, {}, true, "{{ uf.label }}已存在"),
+      trigger: "blur",
+    },
+  ],
+{% endif %}
+{% endfor %}
+};
+
+const handleOpenForm = (row) => {
+  currentEditId.value = row?.id ?? null;
+};
+</script>
+
+<template>
+  <SinglePage
+    title="{{ spec.title }}"
+    subtitle="{{ spec.primary.comment }}"
+    :service="SERVICE"
+    :search-items="searchItems"
+    :keyword-fields="keywordFields"
+    :columns="columns"
+    :form-items="formItems"
+    :default-form="defaultForm"
+    :form-rules="formRules"
+    @open-form="handleOpenForm"
+  />
+</template>
