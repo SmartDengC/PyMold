@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import LrPage from "@/templates/LrPage.vue";
-import { useValidateUnique } from "@/hooks/useRule";
+import { LrPage, useValidateUnique } from "{{ ui_package }}";
 
 const ASIDE_SERVICE = "{{ spec.primary.service_prefix }}";
 const TABLE_SERVICE = "{{ spec.secondary.service_prefix }}";

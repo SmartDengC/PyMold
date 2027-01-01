@@ -1,11 +1,11 @@
 <script setup>
 import { ElMessage, ElMessageBox } from "element-plus";
 import { nextTick, onMounted, ref } from "vue";
-import MoldDialog from "@/components/MoldDialog.vue";
-import MoldForm from "@/components/MoldForm.vue";
-import MoldTable from "@/components/MoldTable.vue";
-import { useModalForm, useTable } from "@/hooks/useCustom";
-import { buildQueryPayload } from "@/utils/query";
+import MoldDialog from "../components/MoldDialog.vue";
+import MoldForm from "../components/MoldForm.vue";
+import MoldTable from "../components/MoldTable.vue";
+import { useModalForm, useTable } from "../hooks/useCustom";
+import { buildQueryPayload } from "../utils/query";
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -105,9 +105,9 @@ onMounted(() => {
     <section v-if="searchItems.length" class="mold-card mold-filter-card">
       <MoldForm v-model="searchForm" :items="searchItems" inline @submit="runSearch(true)">
         <template #actions>
-          <div class="flex items-center gap-2 ml-auto">
+          <div class="mold-u-row mold-u-ml-auto">
             <el-button type="primary" @click="runSearch(true)">
-              <el-icon class="mr-1"><Search /></el-icon>
+              <el-icon class="mold-u-mr-1"><Search /></el-icon>
               查询
             </el-button>
             <el-button @click="resetSearch">重置</el-button>
@@ -123,9 +123,9 @@ onMounted(() => {
           <h2 class="mold-card-title">{{ title }}</h2>
           <p v-if="subtitle" class="mold-card-subtitle">{{ subtitle }}</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="mold-u-row">
           <el-button type="primary" @click="openFormModal(null, false)">
-            <el-icon class="mr-1"><Plus /></el-icon>
+            <el-icon class="mold-u-mr-1"><Plus /></el-icon>
             新增
           </el-button>
           <el-button
@@ -134,7 +134,7 @@ onMounted(() => {
             plain
             @click="handleBatchDelete"
           >
-            <el-icon class="mr-1"><Delete /></el-icon>
+            <el-icon class="mold-u-mr-1"><Delete /></el-icon>
             批量删除 ({{ selectedData.length }})
           </el-button>
           <el-tooltip content="刷新列表" placement="top">

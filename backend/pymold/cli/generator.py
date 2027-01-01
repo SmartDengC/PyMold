@@ -237,6 +237,8 @@ def generate_module(
     frontend_root: Path | None = None,
     generate_backend: bool = True,
     generate_frontend: bool = True,
+    package_prefix: str = "pymold.modules",
+    ui_package: str = "pymold-ui",
 ) -> list[Path]:
     """Generate backend module files and frontend view + route files from a YAML spec."""
     spec: ModuleSpec = load_module_spec(yaml_path)
@@ -244,6 +246,8 @@ def generate_module(
     repo_root = Path(__file__).resolve().parents[3]
     b_root = backend_root or (repo_root / "backend")
     f_root = frontend_root or (repo_root / "frontend")
+    clean_pkg_prefix = package_prefix.strip().strip(".") or "pymold.modules"
+    clean_ui_pkg = ui_package.strip() or "pymold-ui"
 
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATES_DIR)),
@@ -295,10 +299,12 @@ def generate_module(
         "display_field": display_field,
         "aside_label_field": aside_label_field,
         "aside_label_field_camel": to_camel(aside_label_field),
+        "package_prefix": clean_pkg_prefix,
+        "ui_package": clean_ui_pkg,
     }
 
     if generate_backend:
-        mod_dir = b_root / "pymold" / "modules" / spec.module
+        mod_dir = b_root.joinpath(*clean_pkg_prefix.split("."), spec.module)
         mod_dir.mkdir(parents=True, exist_ok=True)
         for fname in ("__init__.py", "model.py", "schema.py", "service.py", "controller.py"):
             tmpl = env.get_template(f"backend/{fname}.j2")

@@ -85,9 +85,18 @@ def test_code_generator_outputs_all_three_layouts(tmp_path: Path) -> None:
             SCHEMAS_DIR / yaml_name,
             backend_root=b_root,
             frontend_root=f_root,
+            package_prefix="myhost.modules",
+            ui_package="pymold-ui",
         )
         assert len(files) == 7
         vue_file = [p for p in files if p.suffix == ".vue"][0]
         router_file = [p for p in files if p.suffix == ".js"][0]
-        assert expected_template in vue_file.read_text(encoding="utf-8")
+        service_file = [p for p in files if p.name == "service.py"][0]
+        controller_file = [p for p in files if p.name == "controller.py"][0]
+        vue_text = vue_file.read_text(encoding="utf-8")
+        assert expected_template in vue_text
+        assert 'from "pymold-ui"' in vue_text
+        assert "@/" not in vue_text
+        assert "from myhost.modules." in service_file.read_text(encoding="utf-8")
+        assert "from myhost.modules." in controller_file.read_text(encoding="utf-8")
         assert "export default" in router_file.read_text(encoding="utf-8")

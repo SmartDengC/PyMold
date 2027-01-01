@@ -1,13 +1,13 @@
 <script setup>
 import { ElMessage, ElMessageBox } from "element-plus";
 import { nextTick, onMounted, ref } from "vue";
-import { invoke } from "@/api/base";
-import MoldDialog from "@/components/MoldDialog.vue";
-import MoldForm from "@/components/MoldForm.vue";
-import MoldTable from "@/components/MoldTable.vue";
-import MoldTreeAside from "@/components/MoldTreeAside.vue";
-import { useAside, useModalForm, useTable } from "@/hooks/useCustom";
-import { buildQueryPayload } from "@/utils/query";
+import { invoke } from "../api/base";
+import MoldDialog from "../components/MoldDialog.vue";
+import MoldForm from "../components/MoldForm.vue";
+import MoldTable from "../components/MoldTable.vue";
+import MoldTreeAside from "../components/MoldTreeAside.vue";
+import { useAside, useModalForm, useTable } from "../hooks/useCustom";
+import { buildQueryPayload } from "../utils/query";
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -243,9 +243,9 @@ onMounted(() => {
       <section v-if="searchItems.length" class="mold-card mold-filter-card">
         <MoldForm v-model="searchForm" :items="searchItems" inline @submit="runSearch(true)">
           <template #actions>
-            <div class="flex items-center gap-2 ml-auto">
+            <div class="mold-u-row mold-u-ml-auto">
               <el-button type="primary" @click="runSearch(true)">
-                <el-icon class="mr-1"><Search /></el-icon>
+                <el-icon class="mold-u-mr-1"><Search /></el-icon>
                 查询
               </el-button>
               <el-button @click="resetSearch">重置</el-button>
@@ -256,7 +256,7 @@ onMounted(() => {
 
       <section class="mold-card mold-table-card">
         <div class="mold-card-toolbar">
-          <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="mold-u-row-wrap-md">
             <h2 class="mold-card-title">{{ rightTitle }}</h2>
             <span v-if="activeNode" class="mold-context-badge">
               <el-icon :size="13"><FolderOpened /></el-icon>
@@ -270,9 +270,9 @@ onMounted(() => {
               </button>
             </span>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="mold-u-row">
             <el-button type="primary" @click="openTableModal(null, false)">
-              <el-icon class="mr-1"><Plus /></el-icon>
+              <el-icon class="mold-u-mr-1"><Plus /></el-icon>
               新增
             </el-button>
             <el-button

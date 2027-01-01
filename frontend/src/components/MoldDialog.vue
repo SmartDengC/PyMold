@@ -27,7 +27,7 @@ const close = () => {
   >
     <slot />
     <template #footer>
-      <div class="flex items-center justify-end gap-2">
+      <div class="mold-dialog-footer">
         <el-button @click="close">{{ readonly ? "关闭" : "取消" }}</el-button>
         <el-button
           v-if="!readonly"
@@ -41,3 +41,12 @@ const close = () => {
     </template>
   </el-dialog>
 </template>
+
+<style scoped>
+.mold-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+</style>

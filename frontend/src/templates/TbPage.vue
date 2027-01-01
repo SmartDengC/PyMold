@@ -1,11 +1,11 @@
 <script setup>
 import { ElMessage, ElMessageBox } from "element-plus";
 import { nextTick, onMounted, ref } from "vue";
-import MoldDialog from "@/components/MoldDialog.vue";
-import MoldForm from "@/components/MoldForm.vue";
-import MoldTable from "@/components/MoldTable.vue";
-import { useModalForm, useTable } from "@/hooks/useCustom";
-import { buildQueryPayload } from "@/utils/query";
+import MoldDialog from "../components/MoldDialog.vue";
+import MoldForm from "../components/MoldForm.vue";
+import MoldTable from "../components/MoldTable.vue";
+import { useModalForm, useTable } from "../hooks/useCustom";
+import { buildQueryPayload } from "../utils/query";
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -236,11 +236,11 @@ onMounted(() => {
     <!-- Top Master Card -->
     <section class="mold-card mold-panel">
       <div class="mold-panel-header">
-        <div class="flex items-center gap-3 flex-wrap">
+        <div class="mold-u-row-wrap-lg">
           <h2 class="mold-panel-title">{{ topTitle }}</h2>
           <span class="mold-panel-hint">点击任意主表行联动下方明细</span>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
+        <div class="mold-u-row-wrap">
           <MoldForm
             v-if="topSearchItems.length"
             v-model="topSearchForm"
@@ -254,7 +254,7 @@ onMounted(() => {
             </template>
           </MoldForm>
           <el-button type="primary" @click="openTopModal(null, false)">
-            <el-icon class="mr-1"><Plus /></el-icon>
+            <el-icon class="mold-u-mr-1"><Plus /></el-icon>
             新增主记录
           </el-button>
           <el-button
@@ -288,7 +288,7 @@ onMounted(() => {
     <!-- Bottom Detail Card -->
     <section class="mold-card mold-panel">
       <div class="mold-panel-header">
-        <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="mold-u-row-wrap-md">
           <h2 class="mold-panel-title">{{ bottomTitle }}</h2>
           <span v-if="activeMaster" class="mold-master-pill">
             <el-icon :size="13"><Link /></el-icon>
@@ -296,7 +296,7 @@ onMounted(() => {
           </span>
           <span v-else class="mold-panel-hint">请先在上方选择主表记录</span>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
+        <div class="mold-u-row-wrap">
           <MoldForm
             v-if="bottomSearchItems.length"
             v-model="bottomSearchForm"
@@ -315,7 +315,7 @@ onMounted(() => {
             :disabled="!activeMaster"
             @click="openBottomModal(null, false)"
           >
-            <el-icon class="mr-1"><Plus /></el-icon>
+            <el-icon class="mold-u-mr-1"><Plus /></el-icon>
             新增明细
           </el-button>
           <el-button

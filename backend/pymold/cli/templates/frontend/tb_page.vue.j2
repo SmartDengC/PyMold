@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import TbPage from "@/templates/TbPage.vue";
-import { useValidateUnique } from "@/hooks/useRule";
+import { TbPage, useValidateUnique } from "{{ ui_package }}";
 
 const TOP_SERVICE = "{{ spec.primary.service_prefix }}";
 const BOTTOM_SERVICE = "{{ spec.secondary.service_prefix }}";

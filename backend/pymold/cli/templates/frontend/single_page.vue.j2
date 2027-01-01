@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import SinglePage from "@/templates/SinglePage.vue";
-import { useValidateUnique } from "@/hooks/useRule";
+import { SinglePage, useValidateUnique } from "{{ ui_package }}";
 
 const SERVICE = "{{ spec.primary.service_prefix }}";
 const currentEditId = ref(null);

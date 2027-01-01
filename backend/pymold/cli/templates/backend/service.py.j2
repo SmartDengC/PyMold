@@ -2,8 +2,8 @@
 {% if uses_base_po %}{% set _ = svc_bases.append('BaseService') %}{% endif %}
 {% if uses_tree_po %}{% set _ = svc_bases.append('BaseTreeService') %}{% endif %}
 from pymold.core.service import {{ svc_bases | join(', ') }}
-from pymold.modules.{{ spec.module }}.model import {{ spec.tables | map(attribute='entity') | join(', ') }}
-from pymold.modules.{{ spec.module }}.schema import {% for table in spec.tables %}{{ table.entity }}Schema{% if not loop.last %}, {% endif %}{% endfor %}
+from {{ package_prefix }}.{{ spec.module }}.model import {{ spec.tables | map(attribute='entity') | join(', ') }}
+from {{ package_prefix }}.{{ spec.module }}.schema import {% for table in spec.tables %}{{ table.entity }}Schema{% if not loop.last %}, {% endif %}{% endfor %}
 {% for table in spec.tables %}
 
 

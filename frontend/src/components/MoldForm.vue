@@ -52,7 +52,7 @@ defineExpose({
           :placeholder="item.placeholder || `请选择${item.label}`"
           clearable
           filterable
-          class="w-full"
+          class="mold-u-w-full"
           v-bind="item.attrs"
           @update:model-value="updateField(item.key, $event)"
         >
@@ -68,7 +68,7 @@ defineExpose({
           v-else-if="item.type === 'inputNumber'"
           :model-value="modelValue[item.key]"
           controls-position="right"
-          class="w-full"
+          class="mold-u-w-full"
           v-bind="item.attrs"
           @update:model-value="updateField(item.key, $event)"
         />
@@ -79,7 +79,7 @@ defineExpose({
           type="date"
           value-format="YYYY-MM-DD"
           :placeholder="item.placeholder || `请选择${item.label}`"
-          class="w-full"
+          class="mold-u-w-full"
           v-bind="item.attrs"
           @update:model-value="updateField(item.key, $event)"
         />
@@ -156,7 +156,7 @@ defineExpose({
           @clear="emit('submit')"
         >
           <template v-if="item.key === 'keyword'" #prefix>
-            <el-icon class="text-[var(--mold-text-muted)]"><Search /></el-icon>
+            <el-icon class="mold-search-icon"><Search /></el-icon>
           </template>
         </el-input>
       </el-form-item>
@@ -198,5 +198,9 @@ defineExpose({
 
 .mold-form--grid :deep(.el-input-number .el-input__inner) {
   text-align: left;
+}
+
+.mold-search-icon {
+  color: var(--mold-text-muted);
 }
 </style>

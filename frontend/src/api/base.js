@@ -1,5 +1,5 @@
 import { ElMessage } from "element-plus";
-import { post } from "@/utils/request";
+import { post } from "../utils/request";
 
 /**
  * PyMold 统一 RPC 调用入口（兼容 POST /{service}/{method} 协议）

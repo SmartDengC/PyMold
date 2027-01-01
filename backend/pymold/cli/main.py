@@ -64,6 +64,8 @@ def cmd_gen(
     frontend_only: bool = typer.Option(False, "--frontend-only", help="仅生成前端页面与路由"),
     backend_root: Optional[Path] = typer.Option(None, "--backend-root", help="自定义后端根目录"),
     frontend_root: Optional[Path] = typer.Option(None, "--frontend-root", help="自定义前端根目录"),
+    package_prefix: str = typer.Option("pymold.modules", "--package", help="后端模块 Python 包前缀（如 app.modules）"),
+    ui_package: str = typer.Option("pymold-ui", "--ui-package", help="前端组件库包名（如 pymold-ui）"),
 ) -> None:
     """一键生成后端模块（model/schema/service/controller）与前端页面及自动挂载路由。"""
     files = generate_module(
@@ -72,6 +74,8 @@ def cmd_gen(
         frontend_root=frontend_root,
         generate_backend=not frontend_only,
         generate_frontend=not backend_only,
+        package_prefix=package_prefix,
+        ui_package=ui_package,
     )
     typer.secho(f"代码生成完成，共写入 {len(files)} 个文件:", fg=typer.colors.GREEN)
     for f in files:

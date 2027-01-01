@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { getOptionMeta } from "@/utils/query";
+import { getOptionMeta } from "../utils/query";
 
 const props = defineProps({
   columns: { type: Array, required: true },
@@ -105,7 +105,7 @@ defineExpose({ setCurrentRow });
         :highlight-current-row="highlightCurrentRow"
         :height="fillHeight ? '100%' : undefined"
         :max-height="fillHeight ? undefined : maxHeight"
-        class="mold-table w-full"
+        class="mold-table mold-u-w-full"
         @selection-change="(rows) => emit('selection-change', rows)"
         @current-change="(row) => emit('current-change', row)"
       >
@@ -197,16 +197,16 @@ defineExpose({ setCurrentRow });
 
         <template #empty>
           <div class="mold-empty">
-            <el-icon :size="30" class="text-[var(--mold-text-muted)] mb-2"><Document /></el-icon>
-            <div class="text-13px text-[var(--mold-text-muted)]">暂无数据记录</div>
+            <el-icon :size="30" class="mold-empty-icon"><Document /></el-icon>
+            <div class="mold-empty-text">暂无数据记录</div>
           </div>
         </template>
       </el-table>
     </div>
 
     <div v-if="showPagination" class="mold-pagination">
-      <span class="text-12.5px text-[var(--mold-text-muted)] mold-tabular">
-        共 <strong class="text-[var(--mold-text)] font-600">{{ page.total }}</strong> 条记录
+      <span class="mold-pagination-total mold-tabular">
+        共 <strong class="mold-pagination-num">{{ page.total }}</strong> 条记录
       </span>
       <el-pagination
         background
@@ -335,5 +335,25 @@ defineExpose({ setCurrentRow });
   align-items: center;
   justify-content: center;
   padding: 28px 0;
+}
+
+.mold-empty-icon {
+  color: var(--mold-text-muted);
+  margin-bottom: 8px;
+}
+
+.mold-empty-text {
+  font-size: 13px;
+  color: var(--mold-text-muted);
+}
+
+.mold-pagination-total {
+  font-size: 12.5px;
+  color: var(--mold-text-muted);
+}
+
+.mold-pagination-num {
+  color: var(--mold-text);
+  font-weight: 600;
 }
 </style>

@@ -2,7 +2,7 @@
 {% if uses_base_po %}{% set _ = ctrl_bases.append('BaseController') %}{% endif %}
 {% if uses_tree_po %}{% set _ = ctrl_bases.append('BaseTreeController') %}{% endif %}
 from pymold.core.controller import {{ ctrl_bases | join(', ') }}
-from pymold.modules.{{ spec.module }}.service import {% for table in spec.tables %}{{ table.entity }}Service{% if not loop.last %}, {% endif %}{% endfor %}
+from {{ package_prefix }}.{{ spec.module }}.service import {% for table in spec.tables %}{{ table.entity }}Service{% if not loop.last %}, {% endif %}{% endfor %}
 {% for table in spec.tables %}
 
 

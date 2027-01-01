@@ -1,3 +1,4 @@
+from collections.abc import Callable
 import importlib
 import json
 import pkgutil
@@ -15,7 +16,7 @@ from pymold.context import CommData, parse_comm_data, reset_comm_data, set_comm_
 from pymold.core.controller import BaseController
 from pymold.core.exceptions import register_exception_handlers
 from pymold.core.model import Base
-from pymold.db import db_manager
+from pymold.db import db_manager, get_db_session
 
 
 class CommDataMiddleware:
@@ -95,17 +96,29 @@ class CommDataMiddleware:
         return None
 
 
-def discover_and_register_modules(app: FastAPI) -> list[str]:
-    """Auto-discover pymold.modules.* packages, import ORM models, and mount routers."""
+def discover_and_register_modules(
+    app: FastAPI,
+    modules_dir: Path | str | None = None,
+    package_prefix: str = "pymold.modules",
+) -> list[str]:
+    """Auto-discover module packages, import ORM models, and mount routers.
+
+    Args:
+        app: Target FastAPI application.
+        modules_dir: Filesystem directory containing module sub-packages.
+            Defaults to this package's ``modules`` directory.
+        package_prefix: Dotted Python package prefix corresponding to ``modules_dir``
+            (e.g. ``"app.modules"`` when integrating into a host project).
+    """
     registered: list[str] = []
-    modules_dir = Path(__file__).resolve().parent / "modules"
-    if not modules_dir.exists():
+    target_dir = Path(modules_dir) if modules_dir is not None else (Path(__file__).resolve().parent / "modules")
+    if not target_dir.exists():
         return registered
 
-    for module_info in sorted(pkgutil.iter_modules([str(modules_dir)]), key=lambda m: m.name):
+    for module_info in sorted(pkgutil.iter_modules([str(target_dir)]), key=lambda m: m.name):
         if module_info.name.startswith("_"):
             continue
-        pkg_name = f"pymold.modules.{module_info.name}"
+        pkg_name = f"{package_prefix}.{module_info.name}"
 
         # Ensure ORM models are imported so SQLAlchemy metadata & Alembic discover them
         for sub in ("model", "controller"):
@@ -133,14 +146,33 @@ def discover_and_register_modules(app: FastAPI) -> list[str]:
     return registered
 
 
+def attach_pymold(
+    app: FastAPI,
+    *,
+    db_session_override: Callable[..., Any] | None = None,
+    modules_dir: Path | str | None = None,
+    package_prefix: str = "pymold.modules",
+) -> list[str]:
+    """Attach PyMold middleware, exception handlers, optional DB override, and module routers to a host FastAPI app."""
+    app.add_middleware(CommDataMiddleware)
+    register_exception_handlers(app)
+    if db_session_override is not None:
+        app.dependency_overrides[get_db_session] = db_session_override
+    if modules_dir is not None:
+        return discover_and_register_modules(app, modules_dir=modules_dir, package_prefix=package_prefix)
+    return []
+
+
 def create_app(
     database_url: str | None = None,
     auto_create_tables: bool | None = None,
     auto_seed_demo: bool | None = None,
+    modules_dir: Path | str | None = None,
+    package_prefix: str = "pymold.modules",
 ) -> FastAPI:
     settings = get_settings()
     should_create = settings.auto_create_tables if auto_create_tables is None else auto_create_tables
-    should_seed = settings.auto_seed_demo if auto_seed_demo is None else auto_seed_demo
+    _ = auto_seed_demo  # Kept for signature backward compatibility; package branch ships without demo seed data.
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -149,15 +181,6 @@ def create_app(
             if should_create:
                 async with db_manager.engine.begin() as conn:
                     await conn.run_sync(Base.metadata.create_all)
-            if should_seed:
-                try:
-                    from pymold.seed import seed_demo_data
-
-                    async with db_manager.session_factory() as session:
-                        await seed_demo_data(session)
-                        await session.commit()
-                except ImportError:
-                    pass
             yield
         finally:
             await db_manager.dispose()
@@ -179,7 +202,7 @@ def create_app(
     app.add_middleware(CommDataMiddleware)
     register_exception_handlers(app)
 
-    mounted = discover_and_register_modules(app)
+    mounted = discover_and_register_modules(app, modules_dir=modules_dir, package_prefix=package_prefix)
 
     @app.get("/health", tags=["System"])
     async def health() -> dict[str, Any]:

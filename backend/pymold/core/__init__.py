@@ -15,6 +15,7 @@ from pymold.core.schema import (
     SelectItem,
 )
 from pymold.core.service import BaseService, BaseTreeService
+from pymold.db import get_db_session
 
 __all__ = [
     "Base",
@@ -38,4 +39,5 @@ __all__ = [
     "BaseTreeController",
     "BusinessException",
     "register_exception_handlers",
+    "get_db_session",
 ]

@@ -1,6 +1,6 @@
 import { ElMessage } from "element-plus";
 import { onMounted, ref } from "vue";
-import * as BaseApi from "@/api/base";
+import * as BaseApi from "../api/base";
 
 const unwrap = (val) => (typeof val === "object" && val !== null && "value" in val ? val.value : val);
 

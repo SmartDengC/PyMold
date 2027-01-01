@@ -38,7 +38,7 @@ const filterNode = (value, data) => {
 <template>
   <aside class="mold-aside mold-card">
     <div class="mold-aside-header">
-      <div class="flex items-center gap-2 min-w-0">
+      <div class="mold-u-row mold-u-min-w-0">
         <span class="mold-aside-title">{{ title }}</span>
       </div>
       <el-tooltip content="新建根节点" placement="top">
@@ -81,11 +81,11 @@ const filterNode = (value, data) => {
         <template #default="{ data: node }">
           <div class="mold-tree-row" :class="{ 'is-active': activeId === node.id }">
             <div class="mold-tree-label">
-              <el-icon :size="14" class="shrink-0 opacity-70">
+              <el-icon :size="14" class="mold-u-shrink-0 mold-tree-icon">
                 <FolderOpened v-if="node.children?.length" />
                 <Document v-else />
               </el-icon>
-              <span class="truncate">{{ node[labelField] || node.name }}</span>
+              <span class="mold-u-truncate">{{ node[labelField] || node.name }}</span>
             </div>
             <div class="mold-tree-ops" @click.stop>
               <el-tooltip content="新增子分类" placement="top" :show-after="300">
@@ -118,7 +118,7 @@ const filterNode = (value, data) => {
         </template>
       </el-tree>
 
-      <div v-else class="flex flex-col gap-1 mt-1">
+      <div v-else class="mold-list-group">
         <div
           v-for="item in data"
           :key="item.id"
@@ -126,7 +126,7 @@ const filterNode = (value, data) => {
           :class="{ 'is-active': activeId === item.id }"
           @click="emit('select', item)"
         >
-          <span class="truncate">{{ item[labelField] || item.name }}</span>
+          <span class="mold-u-truncate">{{ item[labelField] || item.name }}</span>
           <div class="mold-tree-ops" @click.stop>
             <el-tooltip content="编辑" placement="top" :show-after="300">
               <button type="button" class="mold-icon-btn" aria-label="编辑" @click="emit('edit', item)">
@@ -284,5 +284,16 @@ const filterNode = (value, data) => {
 .mold-icon-btn.is-danger:hover {
   background: var(--mold-danger-soft);
   color: var(--mold-danger);
+}
+
+.mold-tree-icon {
+  opacity: 0.7;
+}
+
+.mold-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
 }
 </style>

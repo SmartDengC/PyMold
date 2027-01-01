@@ -1,27 +1,76 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* PyMold UI shared styles (library-safe: no global html/body resets) */
+
+.mold-card {
+  background: var(--mold-surface);
+  border: 1px solid var(--mold-border);
+  border-radius: var(--mold-radius-lg);
+  box-shadow: var(--mold-shadow-xs);
 }
 
-html,
-body,
-#app {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--mold-bg);
-  color: var(--mold-text);
-  font-family: var(--mold-font-sans);
-  font-size: 14px;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+.mold-flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 /* Tabular numbers for codes, prices, timestamps */
 .mold-tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Utility helpers used across PyMold templates (no UnoCSS required) */
+.mold-u-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mold-u-row-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mold-u-row-wrap-md {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mold-u-row-wrap-lg {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mold-u-ml-auto {
+  margin-left: auto;
+}
+
+.mold-u-mr-1 {
+  margin-right: 4px;
+}
+
+.mold-u-w-full {
+  width: 100%;
+}
+
+.mold-u-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mold-u-min-w-0 {
+  min-width: 0;
+}
+
+.mold-u-shrink-0 {
+  flex-shrink: 0;
 }
 
 /* Element Plus table refinements */
@@ -129,17 +178,4 @@ body,
 .mold-action-icon.is-delete:hover {
   background: var(--mold-danger-soft);
   color: var(--mold-danger);
-}
-
-/* Custom thin scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
 }

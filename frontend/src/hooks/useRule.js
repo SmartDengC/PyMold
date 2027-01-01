@@ -1,4 +1,4 @@
-import { invoke } from "@/api/base";
+import { invoke } from "../api/base";
 
 /**
  * 字段唯一性异步校验（调用后端 POST /{service}/exist）
