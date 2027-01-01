@@ -47,3 +47,7 @@
 - 修改后端或 CLI 后，必须运行 `cd backend && .venv/bin/pytest -v` 保证全量通过且无警告。
 - 修改前端模板、组件或生成页面后，必须运行 `cd frontend && npm run build` 保证零报错通过。
 - 严禁在 `frontend/package.json` 引入无法从公网 npm 安装的私有依赖。
+
+## 5. 旧项目重构参考文档
+
+- 重构已有项目（表结构映射与迁移、后端服务与 RPC 协议重构、前端三大模板选型矩阵及端到端验收清单）时，遵循 [docs/AI_REFACTOR_GUIDE.md](docs/AI_REFACTOR_GUIDE.md)。
